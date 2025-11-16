@@ -1,0 +1,22 @@
+FROM postgres:17-bookworm
+
+# Install build dependencies and pgvector
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    postgresql-server-dev-17 \
+    git \
+    && rm -rf /var/lib/apt/lists/*
+
+# Clone and build pgvector
+RUN cd /tmp && \
+    git clone --branch v0.6.0 https://github.com/pgvector/pgvector.git && \
+    cd pgvector && \
+    make && \
+    make install
+
+# Clean up build artifacts
+RUN rm -rf /tmp/pgvector /var/lib/apt/lists/* && \
+    apt-get remove -y build-essential postgresql-server-dev-17 git && \
+    apt-get autoremove -y
+
+# The vector extension will be created via the init SQL script
